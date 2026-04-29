@@ -1,0 +1,359 @@
+
+<div style="display:flex;justify-content:center;align-items:center;padding:2rem 0;min-height:720px;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);">
+  <div style="position:relative;width:320px;flex-shrink:0;">
+    <div style="background:linear-gradient(145deg,#2a2a2a 0%,#1a1a1a 40%,#2e2e2e 100%);border-radius:52px;padding:14px;box-shadow:0 0 0 1.5px #444,0 0 0 2.5px #222,inset 0 0 0 1px #555,0 30px 80px rgba(0,0,0,0.55);position:relative;">
+      <div style="position:absolute;left:-3.5px;top:100px;width:3.5px;height:28px;background:#3a3a3a;border-radius:2px 0 0 2px;"></div>
+      <div style="position:absolute;left:-3.5px;top:140px;width:3.5px;height:44px;background:#3a3a3a;border-radius:2px 0 0 2px;"></div>
+      <div style="position:absolute;left:-3.5px;top:196px;width:3.5px;height:44px;background:#3a3a3a;border-radius:2px 0 0 2px;"></div>
+      <div style="position:absolute;right:-3.5px;top:150px;width:3.5px;height:60px;background:#3a3a3a;border-radius:0 2px 2px 0;"></div>
+      <div style="background:#000;border-radius:42px;overflow:hidden;position:relative;">
+        <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:26px;background:#000;border-radius:20px;z-index:10;box-shadow:0 0 0 1px #222;">
+          <div style="position:absolute;right:14px;top:50%;transform:translateY(-50%);width:10px;height:10px;border-radius:50%;background:#1a1a1a;border:1px solid #333;"></div>
+        </div>
+        <iframe id="todo-iframe" style="width:292px;height:580px;border:none;display:block;border-radius:42px;" scrolling="no"></iframe>
+        <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:100px;height:4px;background:rgba(255,255,255,0.35);border-radius:3px;"></div>
+      </div>
+    </div>
+    <div style="position:absolute;top:18px;left:22px;width:40px;height:120px;background:linear-gradient(160deg,rgba(255,255,255,0.07),transparent);border-radius:20px;pointer-events:none;"></div>
+  </div>
+</div>
+
+<script>
+const appHTML = `<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--y:#FFD700;--yd:#F5C800;--b:#1565C0;--bl:#90CAF9;--bp:#BBDEFB;--g:#4CAF50;--r:#e53935;--o:#FF9800}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'Poppins',sans-serif;background:var(--y)}
+.screen{display:none;width:100%;height:100%;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+#login{background:var(--y);justify-content:center;align-items:center;gap:10px;padding:28px 22px;overflow-y:auto}
+.app-title{font-family:'Nunito',sans-serif;font-size:32px;font-weight:900;color:var(--b);text-align:center;line-height:1.05;text-shadow:2px 2px 0 rgba(0,0,0,0.1);margin-bottom:6px}
+.login-form{width:100%;display:flex;flex-direction:column;gap:10px}
+.fl{font-size:11px;font-weight:600;color:#222;margin-bottom:3px}
+.fi{width:100%;padding:9px 11px;border:none;border-radius:7px;font-size:12px;background:var(--bp);outline:none;font-family:'Poppins',sans-serif}
+.bp{width:100%;padding:10px;background:var(--bl);border:none;border-radius:8px;font-size:13px;font-weight:700;color:var(--b);cursor:pointer}
+.div{font-size:10px;color:#888;text-align:center}
+.sb{display:flex;gap:8px}
+.soc{flex:1;padding:8px;border:1.5px solid #ccc;border-radius:7px;background:#fff;font-size:11px;font-weight:600;cursor:pointer}
+.fgt{font-size:10px;color:var(--b);text-align:center;cursor:pointer}
+.sut{font-size:10px;text-align:center;color:#222}
+.sut span{color:var(--b);cursor:pointer;font-weight:700}
+.gl{font-size:9px;text-align:center;color:#888;cursor:pointer}
+.top-bar{background:var(--b);color:#fff;padding:38px 14px 10px;display:flex;align-items:center;justify-content:space-between;font-family:'Nunito',sans-serif;font-weight:800;font-size:16px;flex-shrink:0}
+.av{width:30px;height:30px;border-radius:50%;background:var(--y);color:var(--b);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;cursor:pointer}
+.bn{background:var(--yd);display:flex;justify-content:space-around;padding:7px 0 8px;flex-shrink:0;border-top:1.5px solid rgba(0,0,0,0.08)}
+.ni{display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-size:8px;font-weight:700;color:var(--b);opacity:.5;padding:1px 8px}
+.ni.active{opacity:1}
+.ni .ic{font-size:16px}
+#landing{background:#FFF9E0}
+.lb{flex:1;overflow-y:auto;padding:12px 12px 70px;display:flex;flex-direction:column;gap:10px}
+.gr h2{font-family:'Nunito',sans-serif;font-size:18px;font-weight:900}
+.gb{background:var(--g);color:#fff;padding:2px 10px;border-radius:20px;display:inline-block;font-size:10px;margin-top:3px}
+.tir{display:flex;gap:6px}
+.tir input{flex:1;padding:8px 10px;border:2px solid #ddd;border-radius:8px;font-size:11px;font-family:'Poppins',sans-serif;outline:none;background:#fff}
+.qab{padding:8px 10px;background:var(--b);color:#fff;border:none;border-radius:8px;font-size:10px;font-weight:700;cursor:pointer}
+.st{font-family:'Nunito',sans-serif;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#555}
+.tc{background:#fff;border-radius:11px;overflow:hidden;display:flex;align-items:center;gap:8px;padding:8px 10px;box-shadow:0 2px 6px rgba(0,0,0,0.07);cursor:pointer;margin-bottom:6px}
+.tt{width:38px;height:38px;border-radius:8px;background:var(--bp);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.ti{flex:1;min-width:0}
+.tn2{font-weight:700;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td2{font-size:9px;color:#888}
+.pb2{font-size:8px;font-weight:800;padding:2px 7px;border-radius:20px;border:2px solid;white-space:nowrap;flex-shrink:0}
+.pb2.low{color:#FF9800;border-color:#FF9800}
+.pb2.med{color:#1565C0;border-color:#1565C0}
+.pb2.high{color:#e53935;border-color:#e53935}
+.rd{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.dc{flex-shrink:0;width:62px;height:62px;border-radius:10px;background:var(--bp);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+.dl2{font-size:7px;font-weight:700;text-align:center;color:#222;margin-top:2px;padding:0 3px;line-height:1.2}
+.fab{position:absolute;bottom:55px;right:14px;width:44px;height:44px;background:var(--b);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.3);z-index:10;border:none}
+#addtask{background:var(--y)}
+.ath{background:var(--b);color:#fff;padding:36px 14px 10px;font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.bk{cursor:pointer;font-size:18px;padding:1px 5px}
+.atb{flex:1;overflow-y:auto;padding:14px 12px 16px;display:flex;flex-direction:column;gap:12px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fly{font-size:12px;font-weight:800;color:var(--b);font-family:'Nunito',sans-serif}
+.ati{width:100%;padding:9px 11px;background:var(--bp);border:none;border-radius:8px;font-size:12px;font-family:'Poppins',sans-serif;outline:none}
+.ata{width:100%;padding:9px 11px;background:var(--bp);border:none;border-radius:8px;font-size:11px;font-family:'Poppins',sans-serif;outline:none;resize:none;height:72px}
+.pr{display:flex;gap:8px}
+.prb{flex:1;padding:8px 4px;border-radius:18px;border:2px solid;font-weight:800;font-size:11px;cursor:pointer;background:transparent;font-family:'Poppins',sans-serif}
+.prb.low{color:#FF9800;border-color:#FF9800}
+.prb.med{color:#1565C0;border-color:#1565C0}
+.prb.high{color:#e53935;border-color:#e53935}
+.prb.selected.low{background:#FF9800;color:#fff}
+.prb.selected.med{background:#1565C0;color:#fff}
+.prb.selected.high{background:#e53935;color:#fff}
+.stb{width:100%;padding:12px;background:var(--g);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;letter-spacing:1px}
+#taskdetails{background:#fff}
+.dh{background:var(--b);color:#fff;padding:36px 14px 10px;font-family:'Nunito',sans-serif;font-weight:900;font-size:15px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.db{flex:1;overflow-y:auto}
+.dtb{background:var(--y);padding:10px 12px;display:flex;align-items:center;gap:8px}
+.dtb h2{font-family:'Nunito',sans-serif;font-size:17px;font-weight:900;color:var(--b)}
+.ds{padding:10px 12px;border-bottom:1px solid #f0f0f0}
+.ds h3{font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;margin-bottom:6px;border-bottom:2px solid #eee;padding-bottom:3px}
+.ddc{display:inline-flex;align-items:center;gap:5px;background:var(--bp);padding:6px 11px;border-radius:8px;font-size:11px;font-weight:600}
+.dpc{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:8px;font-size:11px;font-weight:700;margin-top:6px}
+.ar{display:flex;gap:10px;padding:12px}
+.eb,.dlb{flex:1;padding:10px;background:#fff;border:2px solid #222;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif}
+#profile{background:var(--y)}
+.pt{background:var(--b);padding:36px 12px 22px;display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+.pa{width:58px;height:58px;border-radius:50%;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:30px;border:2.5px solid #fff}
+.pn{color:#fff;font-weight:900;font-size:15px;font-family:'Nunito',sans-serif}
+.pe{color:rgba(255,255,255,0.75);font-size:10px}
+.anp{font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;color:#fff;margin-bottom:3px}
+.prb2{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sg{background:rgba(255,255,255,0.55);border-radius:11px;overflow:hidden}
+.sg-t{font-family:'Nunito',sans-serif;font-size:12px;font-weight:900;padding:8px 11px 3px;color:#222}
+.si{display:flex;align-items:center;gap:8px;padding:10px 11px;border-top:1px solid rgba(0,0,0,0.06);cursor:pointer;font-size:11px;font-weight:600}
+.sic{font-size:15px}
+.sir{margin-left:auto;font-size:10px;color:#888}
+.tg{width:34px;height:18px;background:#ccc;border-radius:18px;position:relative;cursor:pointer;margin-left:auto;transition:background .2s}
+.tg.on{background:var(--b)}
+.tg::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s}
+.tg.on::after{left:18px}
+.rhb{width:100%;padding:11px;background:var(--b);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif}
+.toast{position:fixed;bottom:65px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:7px 16px;border-radius:20px;font-size:11px;opacity:0;transition:opacity .3s;z-index:999;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1}
+.es{text-align:center;color:#aaa;padding:16px;font-size:11px}
+</style>
+</head>
+<body>
+<div id="app" style="width:100%;height:100%;position:relative;">
+
+<div class="screen active" id="login">
+  <div class="app-title">TO DO<br>TASK'S</div>
+  <div class="login-form">
+    <div><div class="fl">Email</div><input class="fi" type="email" value="ritika@gmail.com"></div>
+    <div><div class="fl">Password</div><input class="fi" type="password" value="password"></div>
+    <button class="bp" onclick="goTo('landing')">Sign In</button>
+    <div class="div">or continue with</div>
+    <div class="sb">
+      <button class="soc" onclick="goTo('landing')">G Google</button>
+      <button class="soc" onclick="goTo('landing')">f Facebook</button>
+    </div>
+    <div class="fgt">Forgot Password?</div>
+    <div class="sut">Don't have an account? <span>Sign Up</span></div>
+    <div class="gl" onclick="goTo('landing')">Go to Landing Page</div>
+  </div>
+</div>
+
+<div class="screen" id="landing">
+  <div class="top-bar">
+    <div class="av" onclick="goTo('profile')">R</div>
+    <span style="cursor:pointer;font-size:14px">&#9776;</span>
+  </div>
+  <div class="lb">
+    <div class="gr"><h2>Hi RITIKA,</h2><span class="gb">What to do today?</span></div>
+    <div class="tir">
+      <input type="text" placeholder="ADD TODAY'S TASK" id="qti" onkeydown="if(event.key==='Enter')qAdd()">
+      <button class="qab" onclick="qAdd()">ADD</button>
+    </div>
+    <div class="st">Task List</div>
+    <div id="tlc"></div>
+    <div class="st">Recently Done</div>
+    <div class="rd" id="dl"></div>
+  </div>
+  <button class="fab" onclick="goTo('addtask')">+</button>
+  <div class="bn">
+    <div class="ni active" onclick="goTo('landing')"><div class="ic">&#127968;</div>Home</div>
+    <div class="ni" onclick="goTo('landing')"><div class="ic">&#128269;</div>Explore</div>
+    <div class="ni" onclick="goTo('landing')"><div class="ic">&#128278;</div>Saved</div>
+    <div class="ni" onclick="goTo('profile')"><div class="ic">&#128100;</div>Profile</div>
+  </div>
+</div>
+
+<div class="screen" id="addtask">
+  <div class="ath"><span class="bk" onclick="cancelAdd()">&#8592;</span> ADD TASK</div>
+  <div class="atb">
+    <div class="fg"><div class="fly">TASK NAME</div><input class="ati" placeholder="Enter task name" id="an"></div>
+    <div class="fg"><div class="fly">Description</div><textarea class="ata" placeholder="Add notes or details..." id="ad"></textarea></div>
+    <div class="fg"><div class="fly">Due date</div><input class="ati" type="date" id="adate"></div>
+    <div class="fg">
+      <div class="fly">PRIORITY LEVEL</div>
+      <div class="pr">
+        <button class="prb low" onclick="selP('low')">LOW</button>
+        <button class="prb med" onclick="selP('med')">MED</button>
+        <button class="prb high" onclick="selP('high')">HIG</button>
+      </div>
+    </div>
+    <button class="stb" onclick="saveTask()">SAVE TASK</button>
+  </div>
+  <div class="bn">
+    <div class="ni" onclick="goTo('landing')"><div class="ic">&#127968;</div>Home</div>
+    <div class="ni"><div class="ic">&#128269;</div>Explore</div>
+    <div class="ni"><div class="ic">&#128278;</div>Saved</div>
+    <div class="ni" onclick="goTo('profile')"><div class="ic">&#128100;</div>Profile</div>
+  </div>
+</div>
+
+<div class="screen" id="taskdetails">
+  <div class="dh"><span class="bk" onclick="goTo('landing')">&#8592;</span> Task Details</div>
+  <div class="db">
+    <div class="dtb"><span style="font-size:18px" id="de">&#128203;</span><h2 id="dn">Task</h2></div>
+    <div class="ds"><h3>Description</h3><p style="font-size:11px;color:#555;line-height:1.6" id="dd">-</p></div>
+    <div class="ds">
+      <h3>Due date</h3>
+      <div class="ddc">&#128197; <span id="ddate">-</span></div><br>
+      <div class="dpc" id="dpc">Priority: <span id="dpri">-</span></div>
+    </div>
+    <div class="ar">
+      <button class="eb" onclick="editTask()">Edit Task</button>
+      <button class="dlb" onclick="delTask()">Delete</button>
+    </div>
+  </div>
+  <div class="bn">
+    <div class="ni" onclick="goTo('landing')"><div class="ic">&#127968;</div>Home</div>
+    <div class="ni"><div class="ic">&#128269;</div>Explore</div>
+    <div class="ni"><div class="ic">&#128278;</div>Saved</div>
+    <div class="ni" onclick="goTo('profile')"><div class="ic">&#128100;</div>Profile</div>
+  </div>
+</div>
+
+<div class="screen" id="profile">
+  <div class="pt">
+    <div class="anp">TO DO</div>
+    <div class="pa">&#128105;</div>
+    <div class="pn">RITIKA</div>
+    <div class="pe">RITIKA@GMAIL.COM</div>
+  </div>
+  <div class="prb2">
+    <div class="sg">
+      <div class="sg-t">Profile Settings</div>
+      <div class="si"><span class="sic">&#128100;</span> Personal Information</div>
+      <div class="si"><span class="sic">&#128276;</span> Notifications</div>
+      <div class="si"><span class="sic">&#128155;</span> Task Completed <span class="sir" id="cc">0 tasks</span></div>
+    </div>
+    <div class="sg">
+      <div class="sg-t">Account Settings</div>
+      <div class="si"><span class="sic">&#127758;</span> Language <span class="sir">English</span></div>
+      <div class="si"><span class="sic">&#127769;</span> Dark Mode <div class="tg" id="dt" onclick="this.classList.toggle('on')"></div></div>
+      <div class="si" onclick="goTo('login')"><span class="sic">&#128682;</span> Log Out</div>
+    </div>
+    <button class="rhb" onclick="goTo('landing')">Return to Home</button>
+  </div>
+  <div class="bn">
+    <div class="ni" onclick="goTo('landing')"><div class="ic">&#127968;</div>Home</div>
+    <div class="ni"><div class="ic">&#128269;</div>Explore</div>
+    <div class="ni"><div class="ic">&#128278;</div>Saved</div>
+    <div class="ni active"><div class="ic">&#128100;</div>Profile</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+<script>
+let tasks=[
+  {id:1,name:'Buy Groceries',desc:'Milk, eggs, bread, fruits, fish',date:'2026-10-27',priority:'high',emoji:'&#128722;',done:false},
+  {id:2,name:'Submit Report',desc:'Quarterly report for manager',date:'2026-04-30',priority:'med',emoji:'&#128196;',done:false},
+  {id:3,name:'Call Team',desc:'Daily standup meeting',date:'2026-04-29',priority:'low',emoji:'&#128222;',done:true},
+];
+let sp='med',cid=null,em=false;
+function ga(){return tasks.filter(t=>!t.done)}
+function gd(){return tasks.filter(t=>t.done)}
+function goTo(s){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.getElementById(s).classList.add('active');
+  if(s==='landing')rl();
+  if(s==='profile')rp();
+}
+function rl(){
+  const c=document.getElementById('tlc');c.innerHTML='';
+  const a=ga();
+  if(!a.length){c.innerHTML='<div class="es">No tasks! Tap + to add</div>';}
+  else a.forEach(t=>{
+    const d=document.createElement('div');d.className='tc';
+    d.innerHTML='<div class="tt">'+t.emoji+'</div><div class="ti"><div class="tn2">'+t.name+'</div><div class="td2">Due: '+fd(t.date)+'</div></div><span class="pb2 '+t.priority+'">'+t.priority.toUpperCase()+'</span>';
+    d.onclick=()=>ot(t.id);c.appendChild(d);
+  });
+  const dl=document.getElementById('dl');dl.innerHTML='';
+  const done=gd();
+  if(!done.length){dl.innerHTML='<div style="color:#aaa;font-size:10px;padding:8px 0">Nothing done yet!</div>';}
+  else done.forEach(t=>{
+    const d=document.createElement('div');d.className='dc';
+    d.innerHTML='<span style="font-size:22px">'+t.emoji+'</span><div class="dl2">'+t.name+'</div>';
+    dl.appendChild(d);
+  });
+}
+function ot(id){
+  cid=id;const t=tasks.find(x=>x.id===id);
+  document.getElementById('dn').textContent=t.name;
+  document.getElementById('de').innerHTML=t.emoji;
+  document.getElementById('dd').textContent=t.desc||'No description.';
+  document.getElementById('ddate').textContent=fd(t.date);
+  document.getElementById('dpri').textContent=t.priority.toUpperCase();
+  const pc=document.getElementById('dpc');
+  pc.style.background=t.priority==='high'?'#ffebee':t.priority==='med'?'#e3f2fd':'#fff3e0';
+  pc.style.color=t.priority==='high'?'#e53935':t.priority==='med'?'#1565C0':'#FF9800';
+  goTo('taskdetails');
+}
+function editTask(){
+  const t=tasks.find(x=>x.id===cid);
+  document.getElementById('an').value=t.name;
+  document.getElementById('ad').value=t.desc;
+  document.getElementById('adate').value=t.date;
+  sp=t.priority;em=true;upb();goTo('addtask');
+}
+function delTask(){
+  tasks=tasks.filter(x=>x.id!==cid);
+  showToast('Deleted!');goTo('landing');
+}
+function cancelAdd(){
+  em=false;
+  document.getElementById('an').value='';
+  document.getElementById('ad').value='';
+  document.getElementById('adate').value='';
+  sp='med';upb();goTo('landing');
+}
+function qAdd(){
+  const v=document.getElementById('qti').value.trim();if(!v)return;
+  const arr=['&#128221;','&#9989;','&#11088;','&#127919;','&#128161;','&#128295;','&#128204;'];
+  tasks.unshift({id:Date.now(),name:v,desc:'',date:new Date().toISOString().split('T')[0],priority:'med',emoji:arr[Math.floor(Math.random()*arr.length)],done:false});
+  document.getElementById('qti').value='';rl();showToast('Added!');
+}
+function selP(p){sp=p;upb();}
+function upb(){
+  document.querySelectorAll('.prb').forEach(b=>{
+    b.classList.remove('selected');
+    if(b.classList.contains(sp))b.classList.add('selected');
+  });
+}
+function saveTask(){
+  const n=document.getElementById('an').value.trim();
+  if(!n){showToast('Enter task name!');return;}
+  const d=document.getElementById('ad').value.trim();
+  const dt=document.getElementById('adate').value;
+  const em3={low:'&#128221;',med:'&#128203;',high:'&#128293;'};
+  if(em&&cid){
+    const t=tasks.find(x=>x.id===cid);
+    t.name=n;t.desc=d;t.date=dt;t.priority=sp;em=false;showToast('Updated!');
+  } else {
+    tasks.unshift({id:Date.now(),name:n,desc:d,date:dt,priority:sp,emoji:em3[sp],done:false});
+    showToast('Saved!');
+  }
+  document.getElementById('an').value='';
+  document.getElementById('ad').value='';
+  document.getElementById('adate').value='';
+  sp='med';upb();goTo('landing');
+}
+function rp(){document.getElementById('cc').textContent=gd().length+' tasks';}
+function fd(d){
+  if(!d)return '-';
+  const dt=new Date(d+'T00:00:00');
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function showToast(m){
+  const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+upb();rl();
+<\/script>
+</body>
+</html>`;
+
+const iframe = document.getElementById('todo-iframe');
+const blob = new Blob([appHTML], {type: 'text/html'});
+iframe.src = URL.createObjectURL(blob);
+</script>
